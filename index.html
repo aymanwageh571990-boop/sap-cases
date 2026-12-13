@@ -147,7 +147,7 @@ footer.foot{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mut
 </details>
 </aside>
 <main>
-<p class="hint" id="hint">اكتب كلمة في البحث أو اختار قسم من القائمة، والنتايج هتظهر هنا.</p>
+<p class="hint" id="hint">اكتب 3 حروف على الأقل في البحث أو اختار قسم من القائمة، والنتايج هتظهر هنا.</p>
 <div id="results"></div>
 <div class="empty" id="empty" hidden="hidden">ما فيش نتائج مطابقة لهذا البحث.<span>جرّب كلمة أقصر أو امسح فلتر القسم.</span></div>
 </main>
@@ -161,19 +161,34 @@ footer.foot{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mut
       hintEl=document.getElementById('hint'),
       results=document.getElementById('results'),seclist=document.getElementById('seclist'),
       seccount=document.getElementById('seccount'),secbox=document.getElementById('secbox'),
-      cards=[],btns=[],active='';
+      cards=[],IDX=[],btns=[],active='';
   if(!input) return;
   var PALETTE=[["#1d4ed8", "#e8edfb"], ["#0e7490", "#e7f1f4"], ["#0f766e", "#e7f1f0"], ["#15803d", "#e8f2ec"], ["#4d7c0f", "#edf2e7"], ["#a16207", "#f6efe6"], ["#b45309", "#f8eee6"], ["#c2410c", "#f9ece7"], ["#b91c1c", "#f8e8e8"], ["#be123c", "#f8e7ec"], ["#a21caf", "#f6e8f7"], ["#7e22ce", "#f2e9fa"], ["#6d28d9", "#f0eafb"], ["#4338ca", "#ecebfa"], ["#1e40af", "#e8ecf7"], ["#0369a1", "#e6f0f6"], ["#047857", "#e6f2ee"], ["#166534", "#e8f0eb"], ["#854d0e", "#f3ede7"], ["#9a3412", "#f5ebe7"], ["#991b1b", "#f5e8e8"], ["#86198f", "#f3e8f4"], ["#581c87", "#eee8f3"], ["#3730a3", "#ebeaf6"], ["#115e59", "#e7efee"]];
   function norm(s){return (s||'').replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[\u0623\u0625\u0622\u0671]/g,'\u0627').replace(/\u0649/g,'\u064A').replace(/\u0629/g,'\u0647').replace(/\u0624/g,'\u0648').replace(/\u0626/g,'\u064A').replace(/[ \t\u00A0]+/g,' ').toLowerCase().trim();}
   function paint(el,i){var c=PALETTE[i%PALETTE.length];el.style.setProperty('--sc',c[0]);el.style.setProperty('--sc-soft',c[1]);}
+  var PREFIX=['وال','بال','كال','فال','لل','ال','و','ب','ل','ك','ف'];
+  function stems(t){var out=[t];for(var i=0;i<PREFIX.length;i++){var p=PREFIX[i];if(t.indexOf(p)===0&&t.length-p.length>=2){out.push(t.slice(p.length));}}return out;}
+  function buildIndex(txt){var toks=norm(txt).split(' '),seen={},out=[];toks.forEach(function(t){if(!t)return;stems(t).forEach(function(x){if(!seen[x]){seen[x]=1;out.push(x);}});});return out.join(' ');}
   function render(){
-    var q=norm(input.value),shown=0,on=!!(q||active);
-    cards.forEach(function(c){var ok=on&&(!q||c.dataset.s.indexOf(q)!==-1)&&(!active||c.dataset.sec===active);c.hidden=!ok;if(ok)shown++;});
+    var raw=input.value.trim(),nq=norm(raw),
+        qw=(nq.length>=3)?nq.split(' ').filter(function(x){return !!x;}):[],
+        on=!!(qw.length||active),shown=0;
+    cards.forEach(function(c,i){
+      var ok;
+      if(qw.length){var s=' '+IDX[i]+' ';ok=qw.every(function(w){return s.indexOf(' '+w)!==-1;});}else{ok=true;}
+      if(ok&&active&&c.dataset.sec!==active){ok=false;}
+      if(!qw.length&&!active){ok=false;}
+      c.hidden=!ok;if(ok)shown++;
+    });
     clearBtn.hidden=!input.value;
-    if(!on){countEl.hidden=true;countEl.innerHTML='';emptyEl.hidden=true;hintEl.hidden=false;return;}
-    hintEl.hidden=true;
-    countEl.hidden=false;
-    var p=[];if(q)p.push('عن «'+input.value.trim()+'»');if(active)p.push('في «'+active+'»');
+    if(!on){
+      hintEl.hidden=raw.length>0;emptyEl.hidden=true;
+      if(raw.length>0){countEl.hidden=false;countEl.innerHTML='اكتب 3 حروف على الأقل للبحث.';}
+      else{countEl.hidden=true;countEl.innerHTML='';}
+      return;
+    }
+    hintEl.hidden=true;countEl.hidden=false;
+    var p=[];if(qw.length)p.push('عن «'+raw+'»');if(active)p.push('في «'+active+'»');
     countEl.innerHTML='نتائج: <b>'+shown+'</b> '+p.join(' ');
     emptyEl.hidden=shown!==0;
   }
@@ -209,7 +224,7 @@ footer.foot{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mut
     r.steps.forEach(function(st){var li=document.createElement('li');var s=document.createElement('span');s.textContent=st;li.appendChild(s);ol.appendChild(li);});
     a.appendChild(ol);
     if(r.kw){var kw=document.createElement('p');kw.className='kw';kw.textContent='كلمات مفتاحية: '+r.kw;a.appendChild(kw);}
-    a.dataset.s=norm(r.sec+' '+r.title+' '+r.steps.join(' ')+' '+(r.kw||''));
+    IDX.push(buildIndex(r.sec+' '+r.title+' '+r.steps.join(' ')+' '+(r.kw||'')));
     rfrag.appendChild(a);
   });
   results.appendChild(rfrag);
