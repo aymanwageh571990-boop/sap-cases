@@ -124,7 +124,7 @@ main{min-width:0}
 .empty{padding:30px 0;color:var(--red);font-size:1rem}
 .empty span{display:block;color:var(--muted);font-size:.88rem;margin-top:6px}
 .empty[hidden],.hint[hidden]{display:none}
-.hint{margin:0;padding:26px 0;color:#8b95a3;font-size:.95rem}
+.hint{margin:0;padding:24px 0;color:#5c6879;font-size:1.05rem;line-height:1.75}
 footer.foot{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);font-size:.82rem}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
@@ -196,6 +196,7 @@ footer.foot{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mut
       seccount=document.getElementById('seccount'),secbox=document.getElementById('secbox'),
       cards=[],IDX=[],btns=[],active='';
   if(!input) return;
+  var HINT0=hintEl?hintEl.textContent:'';
   var PALETTE=[["#1d4ed8", "#e8edfb"], ["#0e7490", "#e7f1f4"], ["#0f766e", "#e7f1f0"], ["#15803d", "#e8f2ec"], ["#4d7c0f", "#edf2e7"], ["#a16207", "#f6efe6"], ["#b45309", "#f8eee6"], ["#c2410c", "#f9ece7"], ["#b91c1c", "#f8e8e8"], ["#be123c", "#f8e7ec"], ["#a21caf", "#f6e8f7"], ["#7e22ce", "#f2e9fa"], ["#6d28d9", "#f0eafb"], ["#4338ca", "#ecebfa"], ["#1e40af", "#e8ecf7"], ["#0369a1", "#e6f0f6"], ["#047857", "#e6f2ee"], ["#166534", "#e8f0eb"], ["#854d0e", "#f3ede7"], ["#9a3412", "#f5ebe7"], ["#991b1b", "#f5e8e8"], ["#86198f", "#f3e8f4"], ["#581c87", "#eee8f3"], ["#3730a3", "#ebeaf6"], ["#115e59", "#e7efee"]];
   function norm(s){return (s||'').replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[\u0623\u0625\u0622\u0671]/g,'\u0627').replace(/\u0649/g,'\u064A').replace(/\u0629/g,'\u0647').replace(/\u0624/g,'\u0648').replace(/\u0626/g,'\u064A').replace(/[ \t\u00A0]+/g,' ').toLowerCase().trim();}
   function paint(el,i){var c=PALETTE[i%PALETTE.length];el.style.setProperty('--sc',c[0]);el.style.setProperty('--sc-soft',c[1]);}
@@ -215,9 +216,9 @@ footer.foot{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mut
     });
     clearBtn.hidden=!input.value;
     if(!on){
-      hintEl.hidden=raw.length>0;emptyEl.hidden=true;
-      if(raw.length>0){countEl.hidden=false;countEl.innerHTML='اكتب 3 حروف على الأقل للبحث.';}
-      else{countEl.hidden=true;countEl.innerHTML='';}
+      emptyEl.hidden=true;countEl.hidden=true;countEl.innerHTML='';
+      hintEl.textContent=(raw.length>0)?'اكتب 3 حروف على الأقل لعرض النتائج.':HINT0;
+      hintEl.hidden=false;
       return;
     }
     hintEl.hidden=true;countEl.hidden=false;
