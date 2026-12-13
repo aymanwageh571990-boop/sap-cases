@@ -109,6 +109,7 @@ main{min-width:0}
 #results{display:flex;flex-direction:column}
 .card{order:0}
 .snip{margin:10px 0 0;font-size:.94rem;line-height:1.95;color:#33404f}
+.count .cn{color:#5c6879;font-size:.9em}
 .snip mark,.card h2 mark{background:rgba(255,201,64,.45);color:inherit;font-weight:700;padding:0 2px;border-radius:3px}
 .empty{padding:30px 0;color:var(--red);font-size:1rem}
 .empty span{display:block;color:var(--muted);font-size:.88rem;margin-top:6px}
@@ -306,16 +307,17 @@ footer.foot{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mut
   function render(){
     var raw=input.value.trim(),nq=norm(raw),
         qw=(nq.length>=MIN)?nq.split(' ').filter(function(x){return !!x;}):[],
-        on=!!(qw.length||active),shown=0,i;
+        on=!!(qw.length||active),shown=0,i,fullCount=0;
     var rank={};
     if(qw.length){
       var order=[];
       for(i=0;i<ROWS.length;i++){
         var s=scoreRow(ROWS[i],qw);
-        if(s.m>0&&(s.m===qw.length||s.m>=Math.ceil(qw.length/2))) order.push({i:i,sc:s.sc});
+        if(s.m>0&&(s.m===qw.length||s.m>=Math.ceil(qw.length/2))) order.push({i:i,sc:s.sc,m:s.m});
       }
       order.sort(function(a,b){return (b.sc-a.sc)||(ROWS[a.i].page-ROWS[b.i].page);});
       for(i=0;i<order.length;i++) rank[order[i].i]=i+1;
+      fullCount=order.filter(function(o){return o.m===qw.length;}).length;
     }
     for(i=0;i<cards.length;i++){
       var c=cards[i],r=ROWS[i],vis;
@@ -338,7 +340,7 @@ footer.foot{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mut
     }
     hintEl.hidden=true;countEl.hidden=false;
     var p=[];if(qw.length)p.push('عن «'+raw+'»');if(active)p.push('في «'+active+'»');
-    countEl.innerHTML='نتائج: <b>'+shown+'</b> '+p.join(' ');
+    countEl.innerHTML='نتائج: <b>'+shown+'</b> '+p.join(' ')+((qw.length>1&&fullCount>0&&fullCount<shown)?' · <span class="cn">'+fullCount+' فيها كل الكلمات</span>':'');
     emptyEl.hidden=shown!==0;
     if(shown>0&&lastShown===0&&window.innerWidth<=860){
       var sw=document.querySelector('.searchwrap');
