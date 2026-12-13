@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://aymanwageh571990-boop.github.io/sap-cases/sitemap.xml
